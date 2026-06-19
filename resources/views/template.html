@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MasjidCare - Donation Management</title>
+<meta name="description" content="Manage mosque donations, zakat, sadaqah, and waqf.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="window.lucideLoaded=true; if(window.initLucide) window.initLucide();"></script>
+<script>
+  window.initLucide = function() { if(window.lucide) lucide.createIcons(); };
+  document.addEventListener('DOMContentLoaded', function() { if(window.lucideLoaded) window.initLucide(); });
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --primary: #165DFF;
+    --primary-hover: #0E4BD9;
+    --foreground: #080C1A;
+    --secondary: #6A7686;
+    --muted: #EFF2F7;
+    --border: #F3F4F3;
+    --card-grey: #F1F3F6;
+    --card-message: #C9E6FC;
+    --success: #30B22D;
+    --success-light: #DCFCE7;
+    --success-dark: #166534;
+    --error: #ED6B60;
+    --error-light: #FEE2E2;
+    --error-dark: #991B1B;
+    --warning: #FED71F;
+    --warning-light: #FEF9C3;
+    --warning-dark: #854D0E;
+    --info: #165DFF;
+    --info-light: #DBEAFE;
+    --info-dark: #1E40AF;
+    --font-sans: 'Lexend Deca', sans-serif;
+  }
+  @theme inline {
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-foreground: var(--foreground);
+    --color-secondary: var(--secondary);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-card-grey: var(--card-grey);
+    --color-card-message: var(--card-message);
+    --color-success: var(--success);
+    --color-success-light: var(--success-light);
+    --color-success-dark: var(--success-dark);
+    --color-error: var(--error);
+    --color-error-light: var(--error-light);
+    --color-error-dark: var(--error-dark);
+    --color-warning: var(--warning);
+    --color-warning-light: var(--warning-light);
+    --color-warning-dark: var(--warning-dark);
+    --color-info: var(--info);
+    --color-info-light: var(--info-light);
+    --color-info-dark: var(--info-dark);
+    --font-sans: var(--font-sans);
+  }
+  select {
+    @apply appearance-none bg-no-repeat cursor-pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  
+  /* Toast Animation */
+  @keyframes slideInUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  .toast-enter { animation: slideInUp 0.3s ease-out forwards; }
+  .toast-exit { animation: fadeOut 0.3s ease-out forwards; }
+</style>
+</head>
+<body class="font-sans bg-muted min-h-screen overflow-x-hidden flex">
+
+<!-- Mobile Overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/80 z-40 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="flex flex-col w-[280px] shrink-0 h-screen fixed inset-y-0 left-0 z-50 bg-white border-r border-border transform -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-hidden">
+  <!-- Top Bar with logo -->
+  <div class="flex items-center justify-between border-b border-border h-[90px] px-5 gap-3 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 bg-primary rounded-xl flex items-center justify-center shadow-sm shadow-primary/20">
+        <i data-lucide="moon-star" class="w-6 h-6 text-white"></i>
+      </div>
+      <h1 class="font-bold text-xl text-foreground tracking-tight">MasjidCare</h1>
+    </div>
+    <button onclick="toggleSidebar()" aria-label="Close sidebar" class="lg:hidden size-11 flex shrink-0 bg-white rounded-xl p-[10px] items-center justify-center ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer">
+      <i data-lucide="x" class="size-6 text-secondary"></i>
+    </button>
+  </div>
+
+  <!-- Navigation Menu -->
+  <div class="flex flex-col p-5 gap-6 overflow-y-auto flex-1 scrollbar-hide">
+    <div class="flex flex-col gap-1">
+      <a href="#" class="group cursor-pointer">
+        <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+          <i data-lucide="layout-dashboard" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+          <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Dashboard</span>
+        </div>
+      </a>
+      <a href="#" class="group cursor-pointer">
+        <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+          <i data-lucide="calendar-days" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+          <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Programs</span>
+        </div>
+      </a>
+      <!-- Active Item -->
+      <a href="#" class="group active cursor-pointer">
+        <div class="flex items-center rounded-xl p-4 gap-3 bg-primary/10 transition-all duration-300">
+          <i data-lucide="heart-handshake" class="size-6 text-primary"></i>
+          <span class="font-semibold text-primary">Donations</span>
+        </div>
+      </a>
+      <a href="#" class="group cursor-pointer">
+        <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+          <i data-lucide="users" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+          <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Members</span>
+        </div>
+      </a>
+      <a href="#" class="group cursor-pointer">
+        <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+          <i data-lucide="tent" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+          <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Events</span>
+        </div>
+      </a>
+      <a href="#" class="group cursor-pointer">
+        <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+          <i data-lucide="file-bar-chart" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+          <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Reports</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Bottom Profile Card -->
+  <div class="p-5 border-t border-border shrink-0 bg-white">
+    <div class="flex items-center justify-between rounded-2xl ring-1 ring-border p-3 hover:ring-primary transition-all duration-300">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="Admin Profile" class="size-10 rounded-full object-cover shrink-0">
+        <div class="flex flex-col min-w-0">
+          <p class="font-semibold text-sm text-foreground truncate">Imam Hassan</p>
+          <p class="text-xs text-secondary truncate">Administrator</p>
+        </div>
+      </div>
+      <button onclick="showLogoutModal()" class="size-8 flex items-center justify-center rounded-lg hover:bg-error/10 hover:text-error text-secondary transition-all duration-300 cursor-pointer shrink-0" title="Logout">
+        <i data-lucide="log-out" class="size-4"></i>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="flex-1 lg:ml-[280px] flex flex-col min-h-screen w-full">
+  
+  <!-- Top Navbar (Mobile Header & Desktop Actions) -->
+  <header class="flex items-center justify-between w-full h-[90px] shrink-0 border-b border-border bg-white px-5 md:px-8 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" aria-label="Open menu" class="lg:hidden size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer">
+        <i data-lucide="menu" class="size-6 text-foreground"></i>
+      </button>
+      <h2 class="font-bold text-2xl text-foreground hidden sm:block">Donation Management</h2>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <button onclick="openSearchModal()" class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer" aria-label="Search">
+        <i data-lucide="search" class="size-5 text-secondary"></i>
+      </button>
+      <button class="relative size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer" aria-label="Notifications">
+        <i data-lucide="bell" class="size-5 text-secondary"></i>
+        <span class="absolute top-2 right-2 size-2.5 rounded-full bg-error border-2 border-white"></span>
+      </button>
+      <button onclick="showAddDonationModal()" class="hidden sm:flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover transition-all duration-300 cursor-pointer">
+        <i data-lucide="plus" class="size-5"></i>
+        <span>New Donation</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Page Content Area -->
+  <div class="flex-1 overflow-y-auto p-5 md:p-8">
+    
+    <!-- Mobile Title & CTA (Visible only on small screens) -->
+    <div class="flex flex-col gap-4 mb-6 sm:hidden">
+      <h2 class="font-bold text-2xl text-foreground">Donations</h2>
+      <button onclick="showAddDonationModal()" class="flex items-center justify-center gap-2 w-full py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover transition-all duration-300 cursor-pointer">
+        <i data-lucide="plus" class="size-5"></i>
+        <span>New Donation</span>
+      </button>
+    </div>
+
+    <!-- Financial Stats (4-column grid) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-4 md:mb-6">
+      <!-- Total -->
+      <div class="flex flex-col rounded-2xl border border-border p-6 gap-3 bg-white">
+        <div class="flex items-center gap-[6px]">
+          <div class="size-11 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="wallet" class="size-6 text-primary"></i>
+          </div>
+          <p class="font-medium text-secondary">Total Donations</p>
+        </div>
+        <p class="font-bold text-[32px] leading-10">$125K</p>
+      </div>
+      <!-- Zakat -->
+      <div class="flex flex-col rounded-2xl border border-border p-6 gap-3 bg-white">
+        <div class="flex items-center gap-[6px]">
+          <div class="size-11 bg-success/10 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="coins" class="size-6 text-success"></i>
+          </div>
+          <p class="font-medium text-secondary">Zakat Collected</p>
+        </div>
+        <p class="font-bold text-[32px] leading-10">$85K</p>
+      </div>
+      <!-- Sadaqah -->
+      <div class="flex flex-col rounded-2xl border border-border p-6 gap-3 bg-white">
+        <div class="flex items-center gap-[6px]">
+          <div class="size-11 bg-info/10 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="heart-handshake" class="size-6 text-info"></i>
+          </div>
+          <p class="font-medium text-secondary">Sadaqah</p>
+        </div>
+        <p class="font-bold text-[32px] leading-10">$25K</p>
+      </div>
+      <!-- Waqf -->
+      <div class="flex flex-col rounded-2xl border border-border p-6 gap-3 bg-white">
+        <div class="flex items-center gap-[6px]">
+          <div class="size-11 bg-warning/10 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="building" class="size-6 text-warning-dark"></i>
+          </div>
+          <p class="font-medium text-secondary">Waqf Funds</p>
+        </div>
+        <p class="font-bold text-[32px] leading-10">$15K</p>
+      </div>
+    </div>
+
+    <!-- Operational Stats (2-column grid) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-8">
+      <!-- Pending -->
+      <div class="flex flex-col rounded-2xl border border-border p-6 gap-3 bg-white">
+        <div class="flex items-center gap-[6px]">
+          <div class="size-11 bg-warning/10 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="clock" class="size-6 text-warning-dark"></i>
+          </div>
+          <p class="font-medium text-secondary">Pending Verification</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <p class="font-bold text-[32px] leading-10">12</p>
+          <span class="text-warning-dark text-sm font-semibold bg-warning-light px-2 py-0.5 rounded-full">Requires Action</span>
+        </div>
+      </div>
+      <!-- Verified -->
+      <div class="flex flex-col rounded-2xl border border-border p-6 gap-3 bg-white">
+        <div class="flex items-center gap-[6px]">
+          <div class="size-11 bg-success/10 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="size-6 text-success"></i>
+          </div>
+          <p class="font-medium text-secondary">Verified Donations</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <p class="font-bold text-[32px] leading-10">1,240</p>
+          <span class="text-success text-sm font-semibold bg-success-light px-2 py-0.5 rounded-full">This Year</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls: Search & Filter -->
+    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+        <input type="text" class="w-full h-12 pl-11 pr-4 rounded-2xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all duration-300 bg-white" placeholder="Search donor, code, or program...">
+      </div>
+      <div class="relative w-full sm:w-48 shrink-0">
+        <select class="w-full h-12 pl-4 pr-10 rounded-2xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all duration-300 bg-white text-foreground">
+          <option value="">All Types</option>
+          <option value="zakat">Zakat</option>
+          <option value="sadaqah">Sadaqah</option>
+          <option value="waqf">Waqf</option>
+        </select>
+      </div>
+      <div class="relative w-full sm:w-48 shrink-0">
+        <select class="w-full h-12 pl-4 pr-10 rounded-2xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all duration-300 bg-white text-foreground">
+          <option value="">All Status</option>
+          <option value="verified">Verified</option>
+          <option value="pending">Pending</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="bg-white rounded-3xl border border-border overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[1100px]">
+          <thead class="bg-muted/50 border-b border-border">
+            <tr>
+              <th class="w-[25%] px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Donor</th>
+              <th class="w-[15%] px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Details</th>
+              <th class="w-[10%] px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Type</th>
+              <th class="w-[15%] px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Amount & Method</th>
+              <th class="w-[10%] px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Status</th>
+              <th class="w-[10%] px-6 py-4 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Proof</th>
+              <th class="w-[15%] px-6 py-4 text-right text-xs font-semibold text-secondary uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border" id="donationsTableBody">
+            
+            <!-- Row 1 -->
+            <tr class="hover:bg-muted/30 transition-colors duration-200" data-item-id="DN-1001">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="size-10 rounded-full object-cover shrink-0" alt="Ahmad Ali">
+                  <div class="flex flex-col min-w-0">
+                    <p class="font-semibold text-foreground truncate">Ahmad Ali</p>
+                    <p class="text-sm text-secondary truncate">ahmad.ali@example.com</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-semibold text-foreground text-sm">#DN-1001</p>
+                  <p class="text-sm text-secondary truncate">Ramadan Iftar Fund</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
+                  Zakat
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-bold text-foreground">$500.00</p>
+                  <p class="text-xs text-secondary">Bank Transfer • 12 Mar</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-success-light text-success-dark">
+                  Verified
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button onclick="viewProof('https://images.unsplash.com/photo-1616077168712-fc6c788db4af?w=600&h=800&fit=crop')" class="inline-block relative group cursor-pointer" title="View Receipt">
+                  <img src="https://images.unsplash.com/photo-1616077168712-fc6c788db4af?w=100&h=100&fit=crop" class="size-10 rounded-lg object-cover border border-border group-hover:border-primary transition-colors" alt="Receipt">
+                  <div class="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i data-lucide="zoom-in" class="size-4 text-white"></i>
+                  </div>
+                </button>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-primary hover:text-primary text-secondary transition-all cursor-pointer" title="Edit">
+                    <i data-lucide="edit-2" class="size-4"></i>
+                  </button>
+                  <button onclick="showDeleteModal('DN-1001')" class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-error hover:text-error hover:bg-error/5 text-secondary transition-all cursor-pointer" title="Delete">
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 2 -->
+            <tr class="hover:bg-muted/30 transition-colors duration-200" data-item-id="DN-1002">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="size-10 rounded-full object-cover shrink-0" alt="Fatima Zahra">
+                  <div class="flex flex-col min-w-0">
+                    <p class="font-semibold text-foreground truncate">Fatima Zahra</p>
+                    <p class="text-sm text-secondary truncate">fatima.z@example.com</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-semibold text-foreground text-sm">#DN-1002</p>
+                  <p class="text-sm text-secondary truncate">Orphan Care Program</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-success/10 text-success-dark">
+                  Sadaqah
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-bold text-foreground">$150.00</p>
+                  <p class="text-xs text-secondary">Credit Card • 14 Mar</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-warning-light text-warning-dark">
+                  Pending
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span class="text-xs text-secondary italic">No proof</span>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button onclick="verifyDonation('DN-1002')" class="px-3 py-1.5 bg-success text-white text-xs font-semibold rounded-lg hover:bg-success-dark transition-colors cursor-pointer">
+                    Verify
+                  </button>
+                  <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-primary hover:text-primary text-secondary transition-all cursor-pointer" title="Edit">
+                    <i data-lucide="edit-2" class="size-4"></i>
+                  </button>
+                  <button onclick="showDeleteModal('DN-1002')" class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-error hover:text-error hover:bg-error/5 text-secondary transition-all cursor-pointer" title="Delete">
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 3 -->
+            <tr class="hover:bg-muted/30 transition-colors duration-200" data-item-id="DN-1003">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" class="size-10 rounded-full object-cover shrink-0" alt="Omar Farooq">
+                  <div class="flex flex-col min-w-0">
+                    <p class="font-semibold text-foreground truncate">Omar Farooq</p>
+                    <p class="text-sm text-secondary truncate">omar.f@example.com</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-semibold text-foreground text-sm">#DN-1003</p>
+                  <p class="text-sm text-secondary truncate">Mosque Expansion</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-warning/20 text-warning-dark">
+                  Waqf
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-bold text-foreground">$1,000.00</p>
+                  <p class="text-xs text-secondary">Cash • 15 Mar</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-success-light text-success-dark">
+                  Verified
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button onclick="viewProof('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&h=800&fit=crop')" class="inline-block relative group cursor-pointer" title="View Receipt">
+                  <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=100&h=100&fit=crop" class="size-10 rounded-lg object-cover border border-border group-hover:border-primary transition-colors" alt="Receipt">
+                  <div class="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i data-lucide="zoom-in" class="size-4 text-white"></i>
+                  </div>
+                </button>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-primary hover:text-primary text-secondary transition-all cursor-pointer" title="Edit">
+                    <i data-lucide="edit-2" class="size-4"></i>
+                  </button>
+                  <button onclick="showDeleteModal('DN-1003')" class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-error hover:text-error hover:bg-error/5 text-secondary transition-all cursor-pointer" title="Delete">
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 4 -->
+            <tr class="hover:bg-muted/30 transition-colors duration-200" data-item-id="DN-1004">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop" class="size-10 rounded-full object-cover shrink-0" alt="Aisha Rahman">
+                  <div class="flex flex-col min-w-0">
+                    <p class="font-semibold text-foreground truncate">Aisha Rahman</p>
+                    <p class="text-sm text-secondary truncate">aisha.r@example.com</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-semibold text-foreground text-sm">#DN-1004</p>
+                  <p class="text-sm text-secondary truncate">Water Well Project</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-success/10 text-success-dark">
+                  Sadaqah
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-bold text-foreground">$300.00</p>
+                  <p class="text-xs text-secondary">PayPal • 16 Mar</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-success-light text-success-dark">
+                  Verified
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span class="text-xs text-secondary italic">Digital</span>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-primary hover:text-primary text-secondary transition-all cursor-pointer" title="Edit">
+                    <i data-lucide="edit-2" class="size-4"></i>
+                  </button>
+                  <button onclick="showDeleteModal('DN-1004')" class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-error hover:text-error hover:bg-error/5 text-secondary transition-all cursor-pointer" title="Delete">
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 5 -->
+            <tr class="hover:bg-muted/30 transition-colors duration-200" data-item-id="DN-1005">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="size-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <span class="font-bold text-primary">KI</span>
+                  </div>
+                  <div class="flex flex-col min-w-0">
+                    <p class="font-semibold text-foreground truncate">Khalid Ibn Walid</p>
+                    <p class="text-sm text-secondary truncate">khalid.w@example.com</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-semibold text-foreground text-sm">#DN-1005</p>
+                  <p class="text-sm text-secondary truncate">Zakat al-Fitr</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
+                  Zakat
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <p class="font-bold text-foreground">$50.00</p>
+                  <p class="text-xs text-secondary">Bank Transfer • 17 Mar</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-warning-light text-warning-dark">
+                  Pending
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button onclick="viewProof('https://images.unsplash.com/photo-1580048915913-4f8f5cb481c4?w=600&h=800&fit=crop')" class="inline-block relative group cursor-pointer" title="View Receipt">
+                  <img src="https://images.unsplash.com/photo-1580048915913-4f8f5cb481c4?w=100&h=100&fit=crop" class="size-10 rounded-lg object-cover border border-border group-hover:border-primary transition-colors" alt="Receipt">
+                  <div class="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i data-lucide="zoom-in" class="size-4 text-white"></i>
+                  </div>
+                </button>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button onclick="verifyDonation('DN-1005')" class="px-3 py-1.5 bg-success text-white text-xs font-semibold rounded-lg hover:bg-success-dark transition-colors cursor-pointer">
+                    Verify
+                  </button>
+                  <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-primary hover:text-primary text-secondary transition-all cursor-pointer" title="Edit">
+                    <i data-lucide="edit-2" class="size-4"></i>
+                  </button>
+                  <button onclick="showDeleteModal('DN-1005')" class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border hover:ring-error hover:text-error hover:bg-error/5 text-secondary transition-all cursor-pointer" title="Delete">
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="flex items-center justify-between px-6 py-4 border-t border-border bg-white">
+        <p class="text-sm text-secondary hidden sm:block">Showing <span class="font-medium text-foreground">1</span> to <span class="font-medium text-foreground">5</span> of <span class="font-medium text-foreground">1,252</span> results</p>
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+          <button class="p-2 rounded-xl border border-border bg-white hover:ring-1 hover:ring-primary transition-all duration-300 cursor-pointer disabled:opacity-50" disabled aria-label="Previous">
+            <i data-lucide="chevron-left" class="size-5 text-secondary"></i>
+          </button>
+          <div class="flex items-center gap-1">
+            <button class="size-9 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 font-semibold text-primary cursor-pointer">1</button>
+            <button class="size-9 flex items-center justify-center rounded-xl border border-border bg-white hover:bg-primary/10 hover:text-primary font-semibold transition-all duration-300 cursor-pointer">2</button>
+            <button class="size-9 flex items-center justify-center rounded-xl border border-border bg-white hover:bg-primary/10 hover:text-primary font-semibold transition-all duration-300 cursor-pointer hidden sm:flex">3</button>
+            <span class="px-1 text-secondary hidden sm:block">...</span>
+            <button class="size-9 flex items-center justify-center rounded-xl border border-border bg-white hover:bg-primary/10 hover:text-primary font-semibold transition-all duration-300 cursor-pointer hidden sm:flex">25</button>
+          </div>
+          <button class="p-2 rounded-xl border border-border bg-white hover:ring-1 hover:ring-primary transition-all duration-300 cursor-pointer" aria-label="Next">
+            <i data-lucide="chevron-right" class="size-5 text-secondary"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODALS -->
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+    <div class="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="alert-triangle" class="w-8 h-8 text-error"></i>
+    </div>
+    <h3 class="text-foreground text-xl font-bold mb-2">Delete Donation?</h3>
+    <p class="text-secondary text-sm mb-6">Are you sure you want to delete this donation record? This action cannot be undone.</p>
+    <div class="flex gap-3">
+      <button onclick="closeDeleteModal()" class="flex-1 px-4 py-3 ring-1 ring-border hover:ring-primary rounded-xl font-semibold text-foreground transition-all duration-300 cursor-pointer">
+        Cancel
+      </button>
+      <button onclick="confirmDelete()" class="flex-1 px-4 py-3 bg-error text-white rounded-xl font-semibold hover:bg-error-dark transition-all duration-300 cursor-pointer">
+        Yes, Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- View Proof Modal -->
+<div id="proofModal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4" onclick="closeProofModal()">
+  <div class="relative max-w-2xl w-full max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+    <button onclick="closeProofModal()" class="absolute -top-12 right-0 size-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors cursor-pointer">
+      <i data-lucide="x" class="size-6"></i>
+    </button>
+    <img id="proofImage" src="" alt="Donation Proof" class="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl">
+  </div>
+</div>
+
+<!-- Add Donation Modal (Form) -->
+<div id="addDonationModal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl">
+    <div class="flex items-center justify-between p-6 border-b border-border shrink-0">
+      <h3 class="text-foreground text-xl font-bold">Record New Donation</h3>
+      <button onclick="closeAddDonationModal()" class="size-8 flex items-center justify-center rounded-lg hover:bg-muted text-secondary transition-colors cursor-pointer">
+        <i data-lucide="x" class="size-5"></i>
+      </button>
+    </div>
+    <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
+      
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-semibold text-foreground">Donor Name</label>
+        <div class="relative">
+          <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+          <input type="text" id="inputDonorName" class="w-full h-12 pl-11 pr-4 rounded-xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all" placeholder="Enter donor name">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-semibold text-foreground">Donation Type</label>
+          <div class="relative">
+            <select id="selectDonationType" class="w-full h-12 pl-4 pr-10 rounded-xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all bg-white">
+              <option value="zakat">Zakat</option>
+              <option value="sadaqah">Sadaqah</option>
+              <option value="waqf">Waqf</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-semibold text-foreground">Amount ($)</label>
+          <div class="relative">
+            <i data-lucide="dollar-sign" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="number" id="inputAmount" class="w-full h-12 pl-11 pr-4 rounded-xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all" placeholder="0.00">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-semibold text-foreground">Program / Campaign</label>
+        <div class="relative">
+          <select id="selectProgram" class="w-full h-12 pl-4 pr-10 rounded-xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all bg-white">
+            <option value="general">General Fund</option>
+            <option value="ramadan">Ramadan Iftar Fund</option>
+            <option value="orphan">Orphan Care Program</option>
+            <option value="mosque">Mosque Expansion</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-semibold text-foreground">Payment Method</label>
+        <div class="relative">
+          <select id="selectMethod" class="w-full h-12 pl-4 pr-10 rounded-xl ring-1 ring-border focus:ring-2 focus:ring-primary outline-none font-medium transition-all bg-white">
+            <option value="cash">Cash</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="card">Credit Card</option>
+            <option value="paypal">PayPal</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+    <div class="p-6 border-t border-border shrink-0 flex gap-3">
+      <button onclick="closeAddDonationModal()" class="flex-1 px-4 py-3 ring-1 ring-border hover:ring-primary rounded-xl font-semibold text-foreground transition-all duration-300 cursor-pointer">
+        Cancel
+      </button>
+      <button onclick="submitDonation()" class="flex-1 px-4 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover transition-all duration-300 cursor-pointer">
+        Save Record
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+    <div class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="log-out" class="w-8 h-8 text-secondary"></i>
+    </div>
+    <h3 class="text-foreground text-xl font-bold mb-2">Sign Out</h3>
+    <p class="text-secondary text-sm mb-6">Are you sure you want to sign out of your account?</p>
+    <div class="flex gap-3">
+      <button onclick="closeLogoutModal()" class="flex-1 px-4 py-3 ring-1 ring-border hover:ring-primary rounded-xl font-semibold text-foreground transition-all duration-300 cursor-pointer">
+        Cancel
+      </button>
+      <button onclick="closeLogoutModal(); showToast('Signed out successfully', 'success')" class="flex-1 px-4 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary-hover transition-all duration-300 cursor-pointer">
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Search Modal (Dummy) -->
+<div id="search-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[80vh] overflow-hidden shadow-2xl">
+    <div class="p-4 border-b border-border">
+      <div class="flex items-center gap-3 bg-muted rounded-xl px-4">
+        <i data-lucide="search" class="size-5 text-secondary"></i>
+        <input type="text" id="search-input" placeholder="Search donors, codes..." class="flex-1 py-3 bg-transparent outline-none text-foreground placeholder:text-secondary">
+        <kbd class="hidden sm:inline-flex items-center gap-1 px-2 py-1 bg-white rounded-lg text-xs text-secondary border border-border">ESC</kbd>
+      </div>
+    </div>
+    <div class="p-4 overflow-y-auto max-h-[60vh]">
+      <p class="text-sm text-secondary mb-3">Recent searches</p>
+      <div class="flex flex-col gap-2">
+        <a href="#" class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all cursor-pointer">
+          <div class="size-10 bg-primary/10 rounded-xl flex items-center justify-center">
+            <i data-lucide="user" class="size-5 text-primary"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-foreground truncate">Ahmad Ali</p>
+            <p class="text-sm text-secondary truncate">Donor profile</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-3"></div>
+
+<script>
+  // Sidebar Toggle
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+    document.body.classList.toggle('overflow-hidden');
+  }
+
+  // Toast Notification System
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    
+    const colors = {
+      success: 'bg-success text-white',
+      error: 'bg-error text-white',
+      info: 'bg-primary text-white'
+    };
+    
+    const icons = {
+      success: 'check-circle',
+      error: 'alert-circle',
+      info: 'info'
+    };
+
+    toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg toast-enter ${colors[type]}`;
+    toast.innerHTML = `
+      <i data-lucide="${icons[type]}" class="size-5 shrink-0"></i>
+      <p class="font-medium text-sm">${message}</p>
+    `;
+    
+    container.appendChild(toast);
+    if(window.lucide) lucide.createIcons();
+
+    setTimeout(() => {
+      toast.classList.replace('toast-enter', 'toast-exit');
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  // Delete Modal Logic
+  let itemToDelete = null;
+  function showDeleteModal(id) {
+    itemToDelete = id;
+    document.getElementById('deleteModal').classList.remove('hidden');
+    document.getElementById('deleteModal').classList.add('flex');
+  }
+  function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+    document.getElementById('deleteModal').classList.remove('flex');
+    itemToDelete = null;
+  }
+  function confirmDelete() {
+    if (itemToDelete) {
+      const row = document.querySelector(`tr[data-item-id="${itemToDelete}"]`);
+      if (row) {
+        row.style.opacity = '0';
+        setTimeout(() => {
+          row.remove();
+          showToast('Donation record deleted', 'success');
+        }, 300);
+      }
+    }
+    closeDeleteModal();
+  }
+
+  // Verify Action
+  function verifyDonation(id) {
+    const row = document.querySelector(`tr[data-item-id="${id}"]`);
+    if (row) {
+      // Find status badge and update it
+      const statusCell = row.querySelectorAll('td')[4];
+      statusCell.innerHTML = `
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-success-light text-success-dark">
+          Verified
+        </span>
+      `;
+      // Remove verify button from actions
+      const actionsCell = row.querySelectorAll('td')[6];
+      const verifyBtn = actionsCell.querySelector('button.bg-success');
+      if(verifyBtn) verifyBtn.remove();
+      
+      showToast('Donation verified successfully', 'success');
+    }
+  }
+
+  // Proof Modal Logic
+  function viewProof(imageUrl) {
+    const modal = document.getElementById('proofModal');
+    const img = document.getElementById('proofImage');
+    img.src = imageUrl;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closeProofModal() {
+    const modal = document.getElementById('proofModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  // Add Donation Modal Logic
+  function showAddDonationModal() {
+    document.getElementById('addDonationModal').classList.remove('hidden');
+    document.getElementById('addDonationModal').classList.add('flex');
+  }
+  function closeAddDonationModal() {
+    document.getElementById('addDonationModal').classList.add('hidden');
+    document.getElementById('addDonationModal').classList.remove('flex');
+  }
+  function submitDonation() {
+    const name = document.getElementById('inputDonorName').value;
+    const amount = document.getElementById('inputAmount').value;
+    
+    if(!name || !amount) {
+      showToast('Please fill required fields', 'error');
+      return;
+    }
+    
+    closeAddDonationModal();
+    showToast('New donation recorded successfully', 'success');
+    
+    // Reset form
+    document.getElementById('inputDonorName').value = '';
+    document.getElementById('inputAmount').value = '';
+  }
+
+  // Logout Modal
+  function showLogoutModal() {
+    document.getElementById('logoutModal').classList.remove('hidden');
+    document.getElementById('logoutModal').classList.add('flex');
+  }
+  function closeLogoutModal() {
+    document.getElementById('logoutModal').classList.add('hidden');
+    document.getElementById('logoutModal').classList.remove('flex');
+  }
+
+  // Search Modal
+  function openSearchModal() {
+    document.getElementById('search-modal').classList.remove('hidden');
+    document.getElementById('search-modal').classList.add('flex');
+    setTimeout(() => document.getElementById('search-input').focus(), 100);
+  }
+  function closeSearchModal() {
+    document.getElementById('search-modal').classList.add('hidden');
+    document.getElementById('search-modal').classList.remove('flex');
+  }
+  
+  // Event Listeners
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeSearchModal();
+      closeProofModal();
+      closeDeleteModal();
+      closeAddDonationModal();
+      closeLogoutModal();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { 
+      e.preventDefault(); 
+      openSearchModal(); 
+    }
+  });
+  
+  document.getElementById('search-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeSearchModal();
+  });
+</script>
+</body>
+</html>

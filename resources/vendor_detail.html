@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MasjidCare - Add Program</title>
+<meta name="description" content="Add a new Islamic program or donation campaign.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="window.lucideLoaded=true; if(window.initLucide) window.initLucide();"></script>
+<script>
+  window.initLucide = function() { if(window.lucide) lucide.createIcons(); };
+  document.addEventListener('DOMContentLoaded', function() { if(window.lucideLoaded) window.initLucide(); });
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --primary: #165DFF;
+    --primary-hover: #0E4BD9;
+    --foreground: #080C1A;
+    --secondary: #6A7686;
+    --muted: #EFF2F7;
+    --border: #F3F4F3;
+    --card-grey: #F1F3F6;
+    --card-message: #C9E6FC;
+    --success: #30B22D;
+    --success-light: #DCFCE7;
+    --success-dark: #166534;
+    --error: #ED6B60;
+    --error-light: #FEE2E2;
+    --error-dark: #991B1B;
+    --warning: #FED71F;
+    --warning-light: #FEF9C3;
+    --warning-dark: #854D0E;
+    --font-sans: 'Lexend Deca', sans-serif;
+  }
+  @theme inline {
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-foreground: var(--foreground);
+    --color-secondary: var(--secondary);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-card-grey: var(--card-grey);
+    --color-card-message: var(--card-message);
+    --color-success: var(--success);
+    --color-success-light: var(--success-light);
+    --color-success-dark: var(--success-dark);
+    --color-error: var(--error);
+    --color-error-light: var(--error-light);
+    --color-error-dark: var(--error-dark);
+    --color-warning: var(--warning);
+    --color-warning-light: var(--warning-light);
+    --color-warning-dark: var(--warning-dark);
+    --font-sans: var(--font-sans);
+  }
+  select {
+    @apply appearance-none bg-transparent cursor-pointer;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  
+  /* Custom Toast Animation */
+  @keyframes slideInUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  .toast-enter { animation: slideInUp 0.3s ease-out forwards; }
+  .toast-exit { animation: fadeOut 0.3s ease-out forwards; }
+</style>
+</head>
+<body class="font-sans bg-muted min-h-screen overflow-x-hidden text-foreground">
+
+<!-- Mobile Overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/80 z-40 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+<div class="flex h-screen max-h-screen flex-1 overflow-hidden">
+  
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="flex flex-col w-[280px] shrink-0 h-screen fixed inset-y-0 left-0 z-50 bg-white border-r border-border transform -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-hidden">
+    <!-- Top Bar with logo and title -->
+    <div class="flex items-center justify-between border-b border-border h-[90px] px-5 gap-3 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 bg-primary rounded-xl flex items-center justify-center shrink-0 shadow-sm shadow-primary/20">
+          <i data-lucide="moon" class="w-6 h-6 text-white"></i>
+        </div>
+        <h1 class="font-bold text-xl tracking-tight text-foreground">MasjidCare</h1>
+      </div>
+      <button onclick="toggleSidebar()" aria-label="Close sidebar" class="lg:hidden size-11 flex shrink-0 bg-white rounded-xl p-[10px] items-center justify-center ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer">
+        <i data-lucide="x" class="size-6 text-secondary"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Menu -->
+    <div class="flex flex-col p-5 gap-6 overflow-y-auto flex-1 scrollbar-hide">
+      <div class="flex flex-col gap-1">
+        <a href="#" class="group cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+            <i data-lucide="layout-dashboard" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+            <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Dashboard</span>
+          </div>
+        </a>
+        <a href="#" class="group active cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-muted transition-all duration-300">
+            <i data-lucide="folder-heart" class="size-6 text-foreground transition-all duration-300"></i>
+            <span class="font-semibold text-foreground transition-all duration-300">Programs</span>
+          </div>
+        </a>
+        <a href="#" class="group cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+            <i data-lucide="wallet" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+            <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Donations</span>
+          </div>
+        </a>
+        <a href="#" class="group cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+            <i data-lucide="users" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+            <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Members</span>
+          </div>
+        </a>
+        <a href="#" class="group cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+            <i data-lucide="calendar-days" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+            <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Events</span>
+          </div>
+        </a>
+        <a href="#" class="group cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+            <i data-lucide="bar-chart-3" class="size-6 text-secondary group-hover:text-foreground transition-all duration-300"></i>
+            <span class="font-medium text-secondary group-hover:text-foreground transition-all duration-300">Reports</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Profile Card -->
+    <div class="p-5 border-t border-border bg-white shrink-0">
+      <div class="flex items-center justify-between rounded-2xl ring-1 ring-border p-3 hover:ring-primary transition-all duration-300 bg-card-grey">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="Admin Profile" class="size-10 rounded-full object-cover shrink-0 ring-2 ring-white">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-foreground truncate">Ahmad Raza</p>
+            <p class="text-xs text-secondary truncate">Administrator</p>
+          </div>
+        </div>
+        <button onclick="showLogoutModal()" class="size-8 flex items-center justify-center rounded-lg hover:bg-error/10 hover:text-error text-secondary transition-all duration-300 cursor-pointer shrink-0" title="Logout">
+          <i data-lucide="log-out" class="size-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 lg:ml-[280px] flex flex-col min-h-screen overflow-hidden">
+    
+    <!-- Top Header Bar -->
+    <header class="flex items-center justify-between w-full h-[90px] shrink-0 border-b border-border bg-white px-5 md:px-8 z-10">
+      <div class="flex items-center gap-4">
+        <!-- Mobile hamburger -->
+        <button onclick="toggleSidebar()" aria-label="Open menu" class="lg:hidden size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer">
+          <i data-lucide="menu" class="size-6 text-foreground"></i>
+        </button>
+        
+        <!-- Mobile Brand (Hidden on Desktop) -->
+        <div class="flex lg:hidden items-center gap-2">
+          <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shrink-0">
+            <i data-lucide="moon" class="w-4 h-4 text-white"></i>
+          </div>
+          <h2 class="font-bold text-lg text-foreground">MasjidCare</h2>
+        </div>
+
+        <!-- Desktop Breadcrumb -->
+        <div class="hidden lg:flex items-center gap-2 text-sm font-medium">
+          <a href="#" class="text-secondary hover:text-primary transition-colors">Programs</a>
+          <i data-lucide="chevron-right" class="size-4 text-secondary"></i>
+          <span class="text-foreground">Add New Program</span>
+        </div>
+      </div>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-3">
+        <button class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all duration-300 cursor-pointer relative bg-white" aria-label="Notifications">
+          <i data-lucide="bell" class="size-6 text-secondary"></i>
+          <span class="absolute top-2 right-2 size-2.5 rounded-full bg-error border-2 border-white"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Content Area -->
+    <div class="flex-1 overflow-y-auto p-5 md:p-8 scrollbar-hide">
+      
+      <div class="max-w-5xl mx-auto">
+        
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-2xl md:text-3xl font-bold text-foreground mb-1">Add Islamic Program</h1>
+            <p class="text-secondary text-sm md:text-base">Create a new donation campaign or community program.</p>
+          </div>
+          <a href="#" class="flex items-center justify-center gap-2 px-5 py-2.5 ring-1 ring-border hover:ring-primary rounded-2xl text-foreground font-semibold transition-all duration-300 cursor-pointer bg-white w-fit">
+            <i data-lucide="arrow-left" class="size-5"></i>
+            <span>Back to List</span>
+          </a>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-3xl border border-border shadow-sm overflow-hidden">
+          
+          <form id="addProgramForm" onsubmit="handleFormSubmit(event)" class="p-6 md:p-8 flex flex-col gap-8">
+            
+            <!-- Section 1: Basic Information -->
+            <div>
+              <h3 class="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="info" class="size-5 text-primary"></i>
+                Basic Information
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Program Code (Auto) -->
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-secondary">Program Code</label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 bg-card-grey flex items-center gap-2">
+                    <i data-lucide="hash" class="size-5 text-secondary shrink-0"></i>
+                    <input type="text" value="PRG-2024-089" readonly class="w-full bg-transparent outline-none font-semibold text-secondary cursor-not-allowed">
+                  </div>
+                  <p class="text-xs text-secondary">Auto-generated unique identifier.</p>
+                </div>
+
+                <!-- Program Name -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputName" class="text-sm font-medium text-foreground">Program Name <span class="text-error">*</span></label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <i data-lucide="type" class="size-5 text-secondary shrink-0"></i>
+                    <input type="text" id="inputName" required placeholder="e.g., Ramadan Food Drive 2024" class="w-full bg-transparent outline-none font-medium text-foreground placeholder:text-secondary/70">
+                  </div>
+                </div>
+
+                <!-- Category -->
+                <div class="flex flex-col gap-2">
+                  <label for="selectCategory" class="text-sm font-medium text-foreground">Category <span class="text-error">*</span></label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white relative flex items-center gap-2">
+                    <i data-lucide="folder" class="size-5 text-secondary shrink-0"></i>
+                    <select id="selectCategory" required class="w-full bg-transparent outline-none font-medium text-foreground pr-8">
+                      <option value="" disabled selected>Select category</option>
+                      <option value="zakat">Zakat Fund</option>
+                      <option value="sadaqah">General Sadaqah</option>
+                      <option value="waqf">Waqf Project</option>
+                      <option value="education">Islamic Education</option>
+                      <option value="relief">Disaster Relief</option>
+                      <option value="community">Community Event</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-5 text-secondary pointer-events-none"></i>
+                  </div>
+                </div>
+
+                <!-- Target Donation -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputTarget" class="text-sm font-medium text-foreground">Target Donation Amount</label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <span class="font-semibold text-secondary">$</span>
+                    <input type="number" id="inputTarget" placeholder="0.00" min="0" step="0.01" class="w-full bg-transparent outline-none font-medium text-foreground placeholder:text-secondary/70">
+                  </div>
+                  <p class="text-xs text-secondary">Leave blank if there is no specific target.</p>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-border">
+
+            <!-- Section 2: Schedule & Location -->
+            <div>
+              <h3 class="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="calendar-clock" class="size-5 text-primary"></i>
+                Schedule & Location
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Start Date -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputStartDate" class="text-sm font-medium text-foreground">Start Date <span class="text-error">*</span></label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <i data-lucide="calendar" class="size-5 text-secondary shrink-0"></i>
+                    <input type="date" id="inputStartDate" required class="w-full bg-transparent outline-none font-medium text-foreground">
+                  </div>
+                </div>
+
+                <!-- End Date -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputEndDate" class="text-sm font-medium text-foreground">End Date</label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <i data-lucide="calendar-off" class="size-5 text-secondary shrink-0"></i>
+                    <input type="date" id="inputEndDate" class="w-full bg-transparent outline-none font-medium text-foreground">
+                  </div>
+                  <p class="text-xs text-secondary">Leave blank for ongoing programs.</p>
+                </div>
+
+                <!-- Location -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputLocation" class="text-sm font-medium text-foreground">Location</label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <i data-lucide="map-pin" class="size-5 text-secondary shrink-0"></i>
+                    <input type="text" id="inputLocation" placeholder="e.g., Main Prayer Hall" class="w-full bg-transparent outline-none font-medium text-foreground placeholder:text-secondary/70">
+                  </div>
+                </div>
+
+                <!-- Status -->
+                <div class="flex flex-col gap-2">
+                  <label for="selectStatus" class="text-sm font-medium text-foreground">Initial Status <span class="text-error">*</span></label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white relative flex items-center gap-2">
+                    <i data-lucide="activity" class="size-5 text-secondary shrink-0"></i>
+                    <select id="selectStatus" required class="w-full bg-transparent outline-none font-medium text-foreground pr-8">
+                      <option value="draft">Draft (Hidden)</option>
+                      <option value="active" selected>Active (Published)</option>
+                      <option value="upcoming">Upcoming</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-5 text-secondary pointer-events-none"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-border">
+
+            <!-- Section 3: Contact Person -->
+            <div>
+              <h3 class="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="user-circle" class="size-5 text-primary"></i>
+                Contact Person
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Person in Charge -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputPIC" class="text-sm font-medium text-foreground">Person in Charge</label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <i data-lucide="user" class="size-5 text-secondary shrink-0"></i>
+                    <input type="text" id="inputPIC" placeholder="Name of coordinator" class="w-full bg-transparent outline-none font-medium text-foreground placeholder:text-secondary/70">
+                  </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputPhone" class="text-sm font-medium text-foreground">Contact Phone</label>
+                  <div class="ring-1 ring-border rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-primary transition-all bg-white flex items-center gap-2">
+                    <i data-lucide="phone" class="size-5 text-secondary shrink-0"></i>
+                    <input type="tel" id="inputPhone" placeholder="+1 (555) 000-0000" class="w-full bg-transparent outline-none font-medium text-foreground placeholder:text-secondary/70">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-border">
+
+            <!-- Section 4: Details & Media -->
+            <div>
+              <h3 class="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="file-text" class="size-5 text-primary"></i>
+                Details & Media
+              </h3>
+              
+              <div class="flex flex-col gap-6">
+                <!-- Description -->
+                <div class="flex flex-col gap-2">
+                  <label for="inputDescription" class="text-sm font-medium text-foreground">Program Description <span class="text-error">*</span></label>
+                  <div class="ring-1 ring-border rounded-2xl p-4 focus-within:ring-2 focus-within:ring-primary transition-all bg-white">
+                    <textarea id="inputDescription" required rows="5" placeholder="Provide detailed information about the program, its goals, and how donations will be used..." class="w-full bg-transparent outline-none font-medium text-foreground placeholder:text-secondary/70 resize-y min-h-[120px]"></textarea>
+                  </div>
+                </div>
+
+                <!-- Banner Upload -->
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-foreground">Program Banner Image</label>
+                  
+                  <!-- Upload Zone -->
+                  <div class="relative w-full rounded-3xl border-2 border-dashed border-border hover:border-primary bg-card-grey/50 hover:bg-primary/5 transition-all duration-300 overflow-hidden group">
+                    
+                    <!-- Input (Hidden) -->
+                    <input type="file" id="inputBanner" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="handleImagePreview(event)">
+                    
+                    <!-- Prompt State -->
+                    <div id="uploadPrompt" class="flex flex-col items-center justify-center py-12 px-4 text-center pointer-events-none">
+                      <div class="size-16 bg-white rounded-full shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="image-plus" class="size-8 text-primary"></i>
+                      </div>
+                      <p class="font-semibold text-foreground mb-1">Click to upload or drag and drop</p>
+                      <p class="text-sm text-secondary">SVG, PNG, JPG or GIF (max. 5MB)</p>
+                      <p class="text-xs text-secondary mt-2">Recommended size: 1200 x 600px</p>
+                    </div>
+
+                    <!-- Preview State (Hidden initially) -->
+                    <div id="imagePreviewContainer" class="hidden relative w-full aspect-[2/1] md:aspect-[3/1] bg-black">
+                      <img id="imagePreview" src="" alt="Banner preview" class="w-full h-full object-cover opacity-80">
+                      <div class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none">
+                        <p class="text-white font-semibold flex items-center gap-2">
+                          <i data-lucide="refresh-cw" class="size-5"></i>
+                          Click to change image
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Remove Button (Hidden initially) -->
+                  <div id="removeImageBtn" class="hidden flex justify-end mt-2">
+                    <button type="button" onclick="removeImage()" class="text-sm text-error font-medium hover:underline flex items-center gap-1 cursor-pointer">
+                      <i data-lucide="trash-2" class="size-4"></i> Remove Image
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-border mt-4">
+              <a href="#" class="w-full sm:w-auto px-6 py-3.5 ring-1 ring-border hover:ring-primary rounded-full text-foreground font-semibold transition-all duration-300 cursor-pointer text-center bg-white">
+                Cancel
+              </a>
+              <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-primary text-white rounded-full font-bold hover:bg-primary-hover transition-all duration-300 cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+                <i data-lucide="save" class="size-5"></i>
+                <span>Save Program</span>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logoutModal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+  <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl transform scale-95 transition-transform duration-300" id="logoutModalContent">
+    <div class="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="log-out" class="w-8 h-8 text-error"></i>
+    </div>
+    <h3 class="text-foreground text-xl font-bold mb-2">Ready to leave?</h3>
+    <p class="text-secondary text-sm mb-6">You are about to logout from your MasjidCare admin session.</p>
+    <div class="flex gap-3">
+      <button onclick="closeLogoutModal()" class="flex-1 px-4 py-3 ring-1 ring-border hover:ring-primary rounded-full font-semibold text-foreground transition-all duration-200 cursor-pointer bg-white">
+        Cancel
+      </button>
+      <a href="#" onclick="closeLogoutModal()" class="flex-1 px-4 py-3 bg-error text-white rounded-full font-bold hover:bg-error-hover transition-all duration-200 cursor-pointer">
+        Logout
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Page Not Found Modal (For dummy links) -->
+<div id="page-not-found-modal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+    <div class="w-16 h-16 bg-warning/10 rounded-full flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="alert-triangle" class="w-8 h-8 text-warning-dark"></i>
+    </div>
+    <h3 class="text-foreground text-xl font-bold mb-2">Page Not Available</h3>
+    <p class="text-secondary text-sm mb-6">This link is a placeholder for the demo.</p>
+    <button onclick="closePageNotFoundModal()" class="w-full px-4 py-3 bg-primary text-white rounded-full font-bold hover:bg-primary-hover transition-all duration-200 cursor-pointer">
+      Got it
+    </button>
+  </div>
+</div>
+
+<script>
+  // Sidebar Toggle
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+    document.body.classList.toggle('overflow-hidden');
+  }
+
+  // Image Upload Preview Logic
+  function handleImagePreview(event) {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showToast('Please upload a valid image file.', 'error');
+        event.target.value = '';
+        return;
+      }
+      
+      // Validate file size (e.g., max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Image size should be less than 5MB.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Hide prompt, show preview
+        document.getElementById('uploadPrompt').classList.add('hidden');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        previewContainer.classList.remove('hidden');
+        previewContainer.classList.add('flex'); // Ensure it displays correctly
+        document.getElementById('imagePreview').src = e.target.result;
+        
+        // Show remove button
+        document.getElementById('removeImageBtn').classList.remove('hidden');
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function removeImage() {
+    // Reset input
+    document.getElementById('inputBanner').value = '';
+    
+    // Show prompt, hide preview
+    document.getElementById('uploadPrompt').classList.remove('hidden');
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    previewContainer.classList.add('hidden');
+    previewContainer.classList.remove('flex');
+    document.getElementById('imagePreview').src = '';
+    
+    // Hide remove button
+    document.getElementById('removeImageBtn').classList.add('hidden');
+  }
+
+  // Form Submission Logic
+  function handleFormSubmit(event) {
+    event.preventDefault();
+    
+    // Basic validation check (HTML5 handles most via 'required' attribute)
+    const name = document.getElementById('inputName').value;
+    const category = document.getElementById('selectCategory').value;
+    
+    if(!name || !category) {
+      showToast('Please fill in all required fields.', 'error');
+      return;
+    }
+
+    // Simulate API call
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i data-lucide="loader-2" class="size-5 animate-spin"></i><span>Saving...</span>';
+    lucide.createIcons();
+
+    setTimeout(() => {
+      // Reset button
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
+      lucide.createIcons();
+      
+      // Show success message
+      showToast('Program created successfully!', 'success');
+      
+      // Optional: Reset form
+      // event.target.reset();
+      // removeImage();
+      
+    }, 1500);
+  }
+
+  // Toast Notification System
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    
+    // Define styles based on type
+    const styles = {
+      success: { bg: 'bg-success-light', text: 'text-success-dark', icon: 'check-circle', iconColor: 'text-success' },
+      error: { bg: 'bg-error-light', text: 'text-error-dark', icon: 'alert-circle', iconColor: 'text-error' }
+    };
+    
+    const style = styles[type] || styles.success;
+    
+    toast.className = `flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border border-white/20 backdrop-blur-md ${style.bg} toast-enter pointer-events-auto`;
+    
+    toast.innerHTML = `
+      <i data-lucide="${style.icon}" class="size-5 ${style.iconColor}"></i>
+      <p class="font-semibold text-sm ${style.text}">${message}</p>
+      <button onclick="this.parentElement.remove()" class="ml-2 p-1 hover:bg-black/5 rounded-lg transition-colors cursor-pointer">
+        <i data-lucide="x" class="size-4 ${style.text}"></i>
+      </button>
+    `;
+    
+    container.appendChild(toast);
+    lucide.createIcons();
+    
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+      if (toast.parentElement) {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 300);
+      }
+    }, 4000);
+  }
+
+  // Logout Modal Logic
+  function showLogoutModal() {
+    const modal = document.getElementById('logoutModal');
+    const content = document.getElementById('logoutModalContent');
+    modal.classList.remove('hidden');
+    // Small delay to allow display:block to apply before animating opacity
+    setTimeout(() => {
+      modal.classList.remove('opacity-0');
+      content.classList.remove('scale-95');
+    }, 10);
+  }
+
+  function closeLogoutModal() {
+    const modal = document.getElementById('logoutModal');
+    const content = document.getElementById('logoutModalContent');
+    modal.classList.add('opacity-0');
+    content.classList.add('scale-95');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+    }, 300);
+  }
+
+  // Dummy Links Modal Logic
+  function closePageNotFoundModal() {
+    document.getElementById('page-not-found-modal').classList.add('hidden');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Intercept dummy links
+    document.querySelectorAll('a[href="#"]').forEach(link => {
+      // Skip if it has an onclick handler (like logout)
+      if(!link.hasAttribute('onclick')) {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          document.getElementById('page-not-found-modal').classList.remove('hidden');
+        });
+      }
+    });
+  });
+</script>
+</body>
+</html>
